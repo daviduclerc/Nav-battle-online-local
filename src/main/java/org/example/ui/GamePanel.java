@@ -10,9 +10,12 @@ import javax.swing.Timer;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,6 +31,7 @@ public final class GamePanel extends JPanel {
     private final Timer timer;
     private final Set<Integer> pressedKeys = new HashSet<>();
     private final Map<Integer, GameAction> movementKeys = new HashMap<>();
+    private ScreenState screen = ScreenState.MENU;
 
     public GamePanel() {
         setPreferredSize(new Dimension(1000, 760));
@@ -55,8 +59,23 @@ public final class GamePanel extends JPanel {
 
         bindKey(KeyEvent.VK_ENTER, "restart", new AbstractAction() {
             @Override public void actionPerformed(java.awt.event.ActionEvent event) {
-                if (engine.isGameOver()) engine.restart();
+                switch (screen) {
+                    case MENU, GAME_OVER -> startNewGame();
+                    case PAUSED -> screen = ScreenState.PLAYING;
+                    case PLAYING -> { }
+                }
             }
+        });
+
+        bindKey(KeyEvent.VK_ESCAPE, "pause_escape", new AbstractAction() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent event) { togglePause(); }
+        });
+        bindKey(KeyEvent.VK_P, "pause_p", new AbstractAction() {
+            @Override public void actionPerformed(java.awt.event.ActionEvent event) { togglePause(); }
+        });
+
+        addMouseListener(new MouseAdapter() {
+            @Override public void mouseClicked(MouseEvent event) { handleClick(event.getX(), event.getY()); }
         });
     }
 
@@ -81,20 +100,70 @@ public final class GamePanel extends JPanel {
     }
 
     private void onFrame() {
+        if (screen != ScreenState.PLAYING) {
+            repaint();
+            return;
+        }
         EnumSet<GameAction> actions = EnumSet.noneOf(GameAction.class);
         for (int keyCode : pressedKeys) {
             GameAction action = movementKeys.get(keyCode);
             if (action != null) actions.add(action);
         }
         engine.update(actions);
+        if (engine.isGameOver()) {
+            screen = ScreenState.GAME_OVER;
+            pressedKeys.clear();
+        }
         repaint();
+    }
+
+    private void startNewGame() {
+        engine.restart();
+        pressedKeys.clear();
+        screen = ScreenState.PLAYING;
+        requestFocusInWindow();
+    }
+
+    private void togglePause() {
+        if (screen == ScreenState.PLAYING) {
+            screen = ScreenState.PAUSED;
+            pressedKeys.clear();
+        } else if (screen == ScreenState.PAUSED) {
+            screen = ScreenState.PLAYING;
+        }
+    }
+
+    private void handleClick(int x, int y) {
+        int centerX = getWidth() / 2;
+        int centerY = getHeight() / 2;
+        if (screen == ScreenState.MENU && buttonAt(x, y, centerX, centerY + 30)) {
+            startNewGame();
+        } else if (screen == ScreenState.PAUSED) {
+            if (buttonAt(x, y, centerX, centerY - 8)) {
+                screen = ScreenState.PLAYING;
+            } else if (buttonAt(x, y, centerX, centerY + 56)) {
+                screen = ScreenState.MENU;
+                pressedKeys.clear();
+            }
+        } else if (screen == ScreenState.GAME_OVER) {
+            if (buttonAt(x, y, centerX, centerY + 45)) {
+                startNewGame();
+            } else if (buttonAt(x, y, centerX, centerY + 105)) {
+                screen = ScreenState.MENU;
+            }
+        }
+        repaint();
+    }
+
+    private boolean buttonAt(int x, int y, int centerX, int centerY) {
+        return new Rectangle(centerX - 120, centerY - 23, 240, 46).contains(x, y);
     }
 
     @Override protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
         Graphics2D graphics2D = (Graphics2D) graphics.create();
         try {
-            renderer.render(graphics2D, getWidth(), getHeight(), engine);
+            renderer.render(graphics2D, getWidth(), getHeight(), engine, screen);
         } finally {
             graphics2D.dispose();
         }
