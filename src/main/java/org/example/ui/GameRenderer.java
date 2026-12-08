@@ -19,10 +19,15 @@ import java.awt.geom.Path2D;
 public final class GameRenderer {
     private static final Color BACKGROUND = new Color(4, 8, 20);
 
-    public void render(Graphics2D graphics, int width, int height, GameEngine engine) {
+    public void render(Graphics2D graphics, int width, int height, GameEngine engine, ScreenState screen) {
         graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         graphics.setColor(BACKGROUND);
         graphics.fillRect(0, 0, width, height);
+
+        if (screen == ScreenState.MENU) {
+            drawMenuScreen(graphics, width, height);
+            return;
+        }
 
         int arenaHeight = height / 2;
         drawArena(graphics, 0, arenaHeight, true, engine);
@@ -32,7 +37,8 @@ public final class GameRenderer {
         drawShip(graphics, engine.getEnemy(), true);
         for (Projectile projectile : engine.getProjectiles()) drawProjectile(graphics, projectile);
         drawHud(graphics, width, height, engine);
-        if (engine.isGameOver()) drawEndScreen(graphics, width, height, engine.getResult());
+        if (screen == ScreenState.PAUSED) drawPauseScreen(graphics, width, height);
+        if (screen == ScreenState.GAME_OVER) drawEndScreen(graphics, width, height, engine.getResult());
     }
 
     private void drawArena(Graphics2D graphics, int y, int arenaHeight, boolean upper, GameEngine engine) {
@@ -139,10 +145,63 @@ public final class GameRenderer {
         FontMetrics metrics = graphics.getFontMetrics();
         graphics.drawString(message, (width - metrics.stringWidth(message)) / 2, height / 2 - 8);
 
-        String prompt = "Pressione ENTER para jogar novamente";
-        graphics.setFont(new Font("SansSerif", Font.PLAIN, 15));
+        drawButton(graphics, width / 2, height / 2 + 45, "NOVA PARTIDA");
+        drawButton(graphics, width / 2, height / 2 + 105, "VOLTAR AO MENU");
+        graphics.setFont(new Font("SansSerif", Font.PLAIN, 13));
         graphics.setColor(Color.WHITE);
+        String prompt = "ENTER para nova partida";
         metrics = graphics.getFontMetrics();
-        graphics.drawString(prompt, (width - metrics.stringWidth(prompt)) / 2, height / 2 + 26);
+        graphics.drawString(prompt, (width - metrics.stringWidth(prompt)) / 2, height / 2 + 145);
+    }
+
+    private void drawMenuScreen(Graphics2D graphics, int width, int height) {
+        drawBackdrop(graphics, width, height);
+        graphics.setFont(new Font("SansSerif", Font.BOLD, 42));
+        graphics.setColor(new Color(88, 237, 255));
+        drawCentered(graphics, "NEBULA", width, height / 2 - 64);
+        graphics.setFont(new Font("SansSerif", Font.PLAIN, 16));
+        graphics.setColor(new Color(180, 203, 235));
+        drawCentered(graphics, "Duelo espacial local contra o computador", width, height / 2 - 30);
+        drawButton(graphics, width / 2, height / 2 + 30, "INICIAR PARTIDA");
+        graphics.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        graphics.setColor(new Color(159, 180, 215));
+        drawCentered(graphics, "WASD / SETAS mover  •  ESPAÇO disparar  •  P ou ESC pausar", width, height / 2 + 100);
+    }
+
+    private void drawPauseScreen(Graphics2D graphics, int width, int height) {
+        graphics.setColor(new Color(2, 5, 15, 215));
+        graphics.fillRect(0, 0, width, height);
+        graphics.setFont(new Font("SansSerif", Font.BOLD, 30));
+        graphics.setColor(new Color(88, 237, 255));
+        drawCentered(graphics, "PARTIDA PAUSADA", width, height / 2 - 54);
+        drawButton(graphics, width / 2, height / 2 - 8, "RETOMAR");
+        drawButton(graphics, width / 2, height / 2 + 56, "VOLTAR AO MENU");
+        graphics.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        graphics.setColor(Color.WHITE);
+        drawCentered(graphics, "P ou ESC para retomar", width, height / 2 + 112);
+    }
+
+    private void drawBackdrop(Graphics2D graphics, int width, int height) {
+        graphics.setPaint(new GradientPaint(0, 0, new Color(8, 16, 38), 0, height, BACKGROUND));
+        graphics.fillRect(0, 0, width, height);
+        graphics.setColor(new Color(65, 222, 255, 24));
+        for (int x = 0; x < width; x += 56) graphics.drawLine(x, 0, x - 120, height);
+        for (int y = 40; y < height; y += 48) graphics.drawLine(0, y, width, y);
+    }
+
+    private void drawButton(Graphics2D graphics, int centerX, int centerY, String label) {
+        graphics.setColor(new Color(26, 55, 83, 235));
+        graphics.fillRoundRect(centerX - 120, centerY - 23, 240, 46, 12, 12);
+        graphics.setColor(new Color(61, 221, 255, 190));
+        graphics.setStroke(new BasicStroke(1.4f));
+        graphics.drawRoundRect(centerX - 120, centerY - 23, 240, 46, 12, 12);
+        graphics.setFont(new Font("SansSerif", Font.BOLD, 14));
+        graphics.setColor(Color.WHITE);
+        drawCentered(graphics, label, centerX * 2, centerY + 5);
+    }
+
+    private void drawCentered(Graphics2D graphics, String text, int width, int baseline) {
+        FontMetrics metrics = graphics.getFontMetrics();
+        graphics.drawString(text, (width - metrics.stringWidth(text)) / 2, baseline);
     }
 }
