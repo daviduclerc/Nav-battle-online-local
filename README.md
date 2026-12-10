@@ -1,6 +1,6 @@
 # NEBULA — Duelo espacial
 
-Jogo de combate espacial em tempo real feito em Java com Swing.
+Jogo de combate espacial local em tempo real, feito em Java 26 com JavaFX.
 
 ## Requisitos
 
@@ -9,27 +9,37 @@ Jogo de combate espacial em tempo real feito em Java com Swing.
 
 ## Como executar
 
-No terminal, na pasta do projeto, compile e inicie o jogo:
+No terminal, na pasta do projeto, inicie com Maven:
 
 ```bash
-mvn compile
-java -cp target/classes org.example.Main
+mvn javafx:run
 ```
 
-Também é possível abrir o projeto no IntelliJ IDEA e executar a classe `org.example.Main`.
+No IntelliJ IDEA, recarregue o projeto Maven e execute `org.example.Main`.
 
 ## Controles
 
 - **WASD** ou **setas**: mover a nave
 - **Espaço**: disparar
-- **Enter**: jogar novamente após o fim da partida
+- **P** ou **Esc**: pausar e retomar
+- **Enter**: iniciar no menu, retomar pausado ou começar outra partida após o fim
+- **F1** no menu: abrir os controles
+
+## Telas
+
+- Menu inicial com início de partida e ajuda dos controles
+- Partida em tempo real contra o computador
+- Pausa que conserva o progresso
+- Resultado de vitória ou derrota, com opções para jogar novamente ou voltar ao menu
+
+O jogo roda localmente; não há conexão online implementada.
+Os fundos pixel art ficam em `src/main/resources/org/example/ui` e são carregados pelo JavaFX durante a execução.
 
 ## Todo
 
 -retirar maquina de teste
 -configurar servidor local
 -adicionar assets
--colocar tela de menu
 -?fazer testes?
 -adicionar mais interfaces e revisar o codigo
 -colocar um linter ou semelhante
