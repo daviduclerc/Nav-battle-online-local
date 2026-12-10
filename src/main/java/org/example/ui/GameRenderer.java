@@ -110,9 +110,9 @@ public final class GameRenderer {
 
     private void drawHud(GraphicsContext graphics, double width, double height, GameEngine engine) {
         graphics.setFill(javafx.scene.paint.Color.color(.01, .025, .09, .88));
-        graphics.fillRect(18, 14, width - 36, 54);
+        graphics.fillRect(18, 14, width - 36, 50);
         graphics.setStroke(javafx.scene.paint.Color.color(.15, .68, 1, .52));
-        graphics.strokeRect(18, 14, width - 36, 54);
+        graphics.strokeRect(18, 14, width - 36, 50);
 
         graphics.setFill(javafx.scene.paint.Color.web("#82ecff"));
         graphics.setFont(javafx.scene.text.Font.font("Monospaced", javafx.scene.text.FontWeight.BOLD, 13));
@@ -121,23 +121,44 @@ public final class GameRenderer {
         graphics.setFill(javafx.scene.paint.Color.WHITE);
         graphics.setFont(javafx.scene.text.Font.font("Monospaced", javafx.scene.text.FontWeight.BOLD, 19));
         graphics.fillText(timer, width / 2 - 29, 48);
-        graphics.setFill(javafx.scene.paint.Color.web("#ff92ad"));
+        graphics.setFill(javafx.scene.paint.Color.web("#c7bdff"));
         graphics.setFont(javafx.scene.text.Font.font("Monospaced", javafx.scene.text.FontWeight.BOLD, 13));
-        String rival = "RIVAL: " + engine.getEnemy().getHealth() + "%";
-        graphics.fillText(rival, width - 38 - rival.length() * 8, 47);
+        String mode = "DUELO LOCAL";
+        graphics.fillText(mode, width - 38 - mode.length() * 8, 47);
 
-        drawHealthBar(graphics, 38, 55, 145, engine.getPlayer(), javafx.scene.paint.Color.web("#43eaff"));
-        drawHealthBar(graphics, width - 183, 55, 145, engine.getEnemy(), javafx.scene.paint.Color.web("#ff477b"));
+        double panelWidth = Math.min(220, width * .32);
+        drawHealthPanel(graphics, 24, 82, panelWidth, "JOGADOR // AZUL", engine.getPlayer(),
+                javafx.scene.paint.Color.web("#43eaff"));
+        drawHealthPanel(graphics, 24, engine.getArenaHeight() + 22, panelWidth,
+                "RIVAL // VERMELHO", engine.getEnemy(), javafx.scene.paint.Color.web("#ff477b"));
         graphics.setFill(javafx.scene.paint.Color.color(.82, .89, 1, .82));
-        graphics.setFont(javafx.scene.text.Font.font("SansSerif", 12));
+        graphics.setFont(javafx.scene.text.Font.font("Monospaced", 12));
         graphics.fillText("WASD / SETAS mover     ESPAÇO disparar     P / ESC pausar", 24, height - 18);
     }
 
-    private void drawHealthBar(GraphicsContext graphics, double x, double y, double width,
-                               Ship ship, javafx.scene.paint.Color color) {
-        graphics.setFill(javafx.scene.paint.Color.color(1, 1, 1, .17));
-        graphics.fillRect(x, y, width, 7);
+    private void drawHealthPanel(GraphicsContext graphics, double x, double y, double width,
+                                 String label, Ship ship, javafx.scene.paint.Color color) {
+        double height = 58;
+        graphics.setFill(javafx.scene.paint.Color.color(.015, .025, .09, .88));
+        graphics.fillRect(x, y, width, height);
+        graphics.setStroke(javafx.scene.paint.Color.color(color.getRed(), color.getGreen(), color.getBlue(), .88));
+        graphics.setLineWidth(2);
+        graphics.strokeRect(x, y, width, height);
+
         graphics.setFill(color);
-        graphics.fillRect(x, y, width * ship.getHealth() / 100.0, 7);
+        graphics.setFont(javafx.scene.text.Font.font("Monospaced", javafx.scene.text.FontWeight.BOLD, 12));
+        graphics.fillText(label, x + 9, y + 19);
+        String healthText = ship.getHealth() + "/100";
+        graphics.setFill(javafx.scene.paint.Color.WHITE);
+        graphics.setFont(javafx.scene.text.Font.font("Monospaced", javafx.scene.text.FontWeight.BOLD, 11));
+        graphics.fillText("VIDA " + healthText, x + 9, y + 36);
+
+        double barX = x + 9;
+        double barY = y + 43;
+        double barWidth = width - 18;
+        graphics.setFill(javafx.scene.paint.Color.color(1, 1, 1, .17));
+        graphics.fillRect(barX, barY, barWidth, 8);
+        graphics.setFill(color);
+        graphics.fillRect(barX, barY, barWidth * ship.getHealth() / 100.0, 8);
     }
 }
